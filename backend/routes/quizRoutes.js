@@ -4,15 +4,24 @@ const router = express.Router();
 
 const Quiz = require("../models/Quiz");
 
-// Authentication and Role Middleware
 const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
 
+// Remove correct answers before sending quiz to students
+const hideCorrectAnswers = (quiz) => {
+    const quizObject = quiz.toObject();
 
-// =====================================
+    quizObject.questions = quizObject.questions.map((question) => ({
+        _id: question._id,
+        questionText: question.questionText,
+        options: question.options
+    }));
+
+    return quizObject;
+};
+
+
 // CREATE A NEW QUIZ (ADMIN ONLY)
-// =====================================
-
 router.post(
     "/",
     authMiddleware,
@@ -45,10 +54,7 @@ router.post(
 );
 
 
-// =====================================
 // GET ALL QUIZZES (LOGIN REQUIRED)
-// =====================================
-
 router.get(
     "/",
     authMiddleware,
@@ -56,7 +62,9 @@ router.get(
         try {
             const quizzes = await Quiz.find();
 
-            res.status(200).json(quizzes);
+            const safeQuizzes = quizzes.map(hideCorrectAnswers);
+
+            res.status(200).json(safeQuizzes);
 
         } catch (error) {
             res.status(500).json({
@@ -68,13 +76,11 @@ router.get(
 );
 
 
-// =====================================
-// GET QUIZ BY ID (LOGIN REQUIRED)
-// =====================================
-
+// GET QUIZ WITH ANSWERS (ADMIN ONLY)
 router.get(
-    "/:id",
+    "/admin/:id",
     authMiddleware,
+    roleMiddleware("admin"),
     async (req, res) => {
         try {
             const quiz = await Quiz.findById(req.params.id);
@@ -89,6 +95,32 @@ router.get(
 
         } catch (error) {
             res.status(500).json({
+                message: "Error fetching admin quiz",
+                error: error.message
+            });
+        }
+    }
+);
+
+
+// GET QUIZ BY ID (LOGIN REQUIRED)
+router.get(
+    "/:id",
+    authMiddleware,
+    async (req, res) => {
+        try {
+            const quiz = await Quiz.findById(req.params.id);
+
+            if (!quiz) {
+                return res.status(404).json({
+                    message: "Quiz not found"
+                });
+            }
+
+            res.status(200).json(hideCorrectAnswers(quiz));
+
+        } catch (error) {
+            res.status(500).json({
                 message: "Error fetching quiz",
                 error: error.message
             });
@@ -97,10 +129,7 @@ router.get(
 );
 
 
-// =====================================
 // UPDATE QUIZ (ADMIN ONLY)
-// =====================================
-
 router.put(
     "/:id",
     authMiddleware,
@@ -143,10 +172,7 @@ router.put(
 );
 
 
-// =====================================
 // DELETE QUIZ (ADMIN ONLY)
-// =====================================
-
 router.delete(
     "/:id",
     authMiddleware,
@@ -164,8 +190,7 @@ router.delete(
             }
 
             res.status(200).json({
-                message: "Quiz deleted successfully!",
-                quiz: deletedQuiz
+                message: "Quiz deleted successfully!"
             });
 
         } catch (error) {
