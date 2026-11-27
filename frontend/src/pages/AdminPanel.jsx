@@ -25,11 +25,10 @@ function AdminPanel() {
     Authorization: `Bearer ${token}`
   };
 
-  // FETCH ALL QUIZZES
   const fetchQuizzes = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/quizzes",
+        "https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes",
         { headers }
       );
 
@@ -45,7 +44,6 @@ function AdminPanel() {
     fetchQuizzes();
   }, []);
 
-  // UPDATE QUESTION
   const updateQuestion = (index, field, value) => {
     setQuestions((previous) =>
       previous.map((question, i) =>
@@ -54,7 +52,6 @@ function AdminPanel() {
     );
   };
 
-  // UPDATE OPTIONS
   const updateOption = (questionIndex, optionIndex, value) => {
     setQuestions((previous) =>
       previous.map((question, i) =>
@@ -70,7 +67,6 @@ function AdminPanel() {
     );
   };
 
-  // ADD QUESTION
   const addQuestion = () => {
     setQuestions((previous) => [
       ...previous,
@@ -82,7 +78,6 @@ function AdminPanel() {
     ]);
   };
 
-  // RESET FORM
   const resetForm = () => {
     setTitle("");
     setDescription("");
@@ -99,13 +94,12 @@ function AdminPanel() {
     setMessage("");
   };
 
-  // EDIT QUIZ
   const handleEdit = async (quizId) => {
     try {
       setMessage("");
 
       const response = await axios.get(
-        `http://localhost:5000/api/quizzes/admin/${quizId}`,
+        `https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes/admin/${quizId}`,
         { headers }
       );
 
@@ -137,7 +131,6 @@ function AdminPanel() {
     }
   };
 
-  // CREATE OR UPDATE QUIZ
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -166,7 +159,7 @@ function AdminPanel() {
 
       if (editingId) {
         await axios.put(
-          `http://localhost:5000/api/quizzes/${editingId}`,
+          `https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes/${editingId}`,
           quizData,
           { headers }
         );
@@ -174,7 +167,7 @@ function AdminPanel() {
         setMessage("Quiz updated successfully!");
       } else {
         await axios.post(
-          "http://localhost:5000/api/quizzes",
+          "https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes",
           quizData,
           { headers }
         );
@@ -182,11 +175,13 @@ function AdminPanel() {
         setMessage("Quiz created successfully!");
       }
 
+      const wasEditing = Boolean(editingId);
+
       resetForm();
       await fetchQuizzes();
 
       setMessage(
-        editingId
+        wasEditing
           ? "Quiz updated successfully!"
           : "Quiz created successfully!"
       );
@@ -200,7 +195,6 @@ function AdminPanel() {
     }
   };
 
-  // DELETE QUIZ
   const handleDelete = async (quizId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this quiz?"
@@ -210,7 +204,7 @@ function AdminPanel() {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/quizzes/${quizId}`,
+        `https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes/${quizId}`,
         { headers }
       );
 

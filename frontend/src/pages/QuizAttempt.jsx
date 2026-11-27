@@ -20,7 +20,7 @@ function QuizAttempt() {
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
-          `http://localhost:5000/api/quizzes/${id}`,
+          `https://smart-quiz-portal-1-atkg.onrender.com/api/quizzes/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -84,7 +84,7 @@ function QuizAttempt() {
       const token = localStorage.getItem("token");
 
       const response = await axios.post(
-        "http://localhost:5000/api/attempts/submit",
+        "https://smart-quiz-portal-1-atkg.onrender.com/api/attempts/submit",
         {
           quizId: id,
           answers: quiz.questions.map((question) => ({
@@ -154,9 +154,7 @@ function QuizAttempt() {
       </div>
 
       <div className="quiz-questions">
-
         <div className="dashboard-card" key={question._id}>
-
           <h2>Question {currentQuestion + 1}</h2>
 
           <p>{question.questionText}</p>
@@ -181,9 +179,7 @@ function QuizAttempt() {
               <span>{option}</span>
             </label>
           ))}
-
         </div>
-
       </div>
 
       {message && (
@@ -191,7 +187,6 @@ function QuizAttempt() {
       )}
 
       <div className="quiz-navigation">
-
         <button
           className="quiz-previous-btn"
           onClick={handlePrevious}
@@ -217,7 +212,6 @@ function QuizAttempt() {
             {submitting ? "Submitting..." : "Submit Quiz ✓"}
           </button>
         )}
-
       </div>
 
     </div>

@@ -13,7 +13,7 @@ function Results() {
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
-          "http://localhost:5000/api/attempts",
+          "https://smart-quiz-portal-1-atkg.onrender.com/api/attempts",
           {
             headers: {
               Authorization: `Bearer ${token}`

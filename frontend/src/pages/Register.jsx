@@ -17,7 +17,7 @@ function Register() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/register",
+        "https://smart-quiz-portal-1-atkg.onrender.com/api/auth/register",
         {
           name,
           email,
@@ -37,7 +37,7 @@ function Register() {
 
       if (error.response) {
         setMessage(
-          error.response.data.message || 
+          error.response.data.message ||
           `Server Error: ${error.response.status}`
         );
       } else if (error.request) {
